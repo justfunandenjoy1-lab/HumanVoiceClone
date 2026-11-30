@@ -24,21 +24,25 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Find Project and Build Debug APK
+      - name: Unzip Project and Build Debug APK
         run: |
-          if [ -f "settings.gradle.kts" ]; then
-            PROJECT_DIR="."
-          elif [ -f "HumanVoiceClone/settings.gradle.kts" ]; then
-            PROJECT_DIR="HumanVoiceClone"
-          else
-            FOUND=$(find . -maxdepth 3 -name "settings.gradle.kts" | head -n 1)
-            if [ -z "$FOUND" ]; then
-              echo "ERROR: settings.gradle.kts পাওয়া যায়নি! রিপোজিটরির ফাইলগুলো:"
-              ls -la
-              exit 1
-            fi
-            PROJECT_DIR=$(dirname "$FOUND")
+          if [ -f "HumanVoiceClone.zip" ]; then
+            echo "HumanVoiceClone.zip পাওয়া গেছে, আনজিপ করা হচ্ছে..."
+            unzip -o HumanVoiceClone.zip -d extracted_project
+          elif ls *.zip 1> /dev/null 2>&1; then
+            ZIP_FILE=$(ls *.zip | head -n 1)
+            echo "$ZIP_FILE পাওয়া গেছে, আনজিপ করা হচ্ছে..."
+            unzip -o "$ZIP_FILE" -d extracted_project
           fi
+
+          FOUND=$(find . -maxdepth 4 -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$FOUND" ]; then
+            echo "ERROR: settings.gradle.kts পাওয়া যায়নি!"
+            find . -maxdepth 3
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$FOUND")
           echo "Building project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
           gradle assembleDebug --stacktrace
